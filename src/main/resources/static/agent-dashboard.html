@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Dashboard - WanderLust</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <nav>
+        <a href="/" class="logo">WanderLust Agent</a>
+        <div class="nav-links">
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <main class="main-content glass-panel" style="padding: 2rem; width: 100%;">
+            <h2>Create New Listing</h2>
+
+            <div style="margin-bottom: 2rem;">
+                <button onclick="showForm('flight')" class="btn-primary">New Flight</button>
+                <button onclick="showForm('hotel')" class="btn-primary" style="background: var(--secondary-color);">New
+                    Hotel</button>
+                <button onclick="showForm('car')" class="btn-primary" style="background: #4CAF50;">New Car
+                    Rental</button>
+            </div>
+
+            <div id="listing-form-container"
+                style="display: none; max-width: 600px; background: rgba(0,0,0,0.2); padding: 2rem; border-radius: 8px;">
+                <h3 id="form-title">Add Listing</h3>
+                <form id="createListingForm">
+                    <input type="hidden" id="listingType">
+
+                    <label>Title</label>
+                    <input type="text" id="title" required>
+
+                    <label>Description</label>
+                    <textarea id="description" required rows="3"></textarea>
+
+                    <label>Price</label>
+                    <input type="number" id="price" required>
+
+                    <label>Image URL</label>
+                    <input type="text" id="imageUrl" placeholder="https://...">
+
+                    <!-- Dynamic Fields -->
+                    <div id="dynamic-fields"></div>
+
+                    <button type="submit" class="btn-primary" style="margin-top: 1rem; width: 100%;">Submit for
+                        Approval</button>
+                </form>
+            </div>
+
+            <h2 style="margin-top: 3rem;">My Active Listings</h2>
+            <div class="card-grid" id="my-listings">
+                <!-- Loaded by JS -->
+            </div>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        const user = checkAuth();
+
+        function showForm(type) {
+            document.getElementById('listing-form-container').style.display = 'block';
+            document.getElementById('listingType').value = type;
+            document.getElementById('form-title').innerText = 'Add New ' + type.charAt(0).toUpperCase() + type.slice(1);
+
+            const dynamic = document.getElementById('dynamic-fields');
+            dynamic.innerHTML = '';
+
+            if (type === 'flight') {
+                dynamic.innerHTML = `
+                    <label>Origin</label><input type="text" id="origin" required>
+                    <label>Destination</label><input type="text" id="destination" required>
+                    <label>Airline</label><input type="text" id="airline" required>
+                `;
+            } else if (type === 'hotel') {
+                dynamic.innerHTML = `
+                    <label>Location</label><input type="text" id="location" required>
+                    <label>Check-in Date</label><input type="date" id="checkIn" required>
+                `;
+            } else if (type === 'car') {
+                dynamic.innerHTML = `
+                    <label>Location</label><input type="text" id="location" required>
+                    <label>Car Type</label><input type="text" id="carType" required>
+                `;
+            }
+        }
+
+        document.getElementById('createListingForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const type = document.getElementById('listingType').value;
+            const data = {
+                title: document.getElementById('title').value,
+                description: document.getElementById('description').value,
+                price: parseFloat(document.getElementById('price').value),
+                imageUrl: document.getElementById('imageUrl').value,
+                agent: { id: user.id } // Link to current agent
+            };
+
+            if (type === 'flight') {
+                data.origin = document.getElementById('origin').value;
+                data.destination = document.getElementById('destination').value;
+                data.airline = document.getElementById('airline').value;
+            } else if (type === 'hotel') {
+                data.location = document.getElementById('location').value;
+            } // etc...
+
+            try {
+                const res = await fetch(`/api/listings/${type}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                if (res.ok) {
+                    alert('Listing submitted!');
+                    location.reload();
+                } else alert('Error creating listing');
+            } catch (e) { console.error(e); }
+        });
+
+        async function loadMyListings() {
+            // Simplified: fetch all and filter by Agent match validation would happen on backend efficiently usually
+            // but here we just show all for demo or implement endpoint
+            // Let's assume endpoint /api/listings returns everything including agent info if we added it to serialization
+            const listings = await fetchData('/listings');
+            if (listings) {
+                // Filter where agent.id == user.id
+                const my = listings.filter(l => l.agent && l.agent.id === user.id);
+                document.getElementById('my-listings').innerHTML = my.map(l => `
+                    <div class="listing-card">
+                         <div class="listing-content">
+                            <h3>${l.title}</h3>
+                            <p>Status: ${l.approved ? 'Approved' : 'Pending'}</p>
+                         </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        loadMyListings();
+    </script>
+</body>
+
+</html>

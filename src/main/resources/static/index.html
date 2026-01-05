@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WanderLust - Premium Travel Booking</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <nav>
+        <a href="/" class="logo"><i class="fas fa-plane-departure"></i> WanderLust</a>
+        <div class="nav-links">
+            <!-- Populated by JS -->
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="glass-panel" style="padding: 3rem; max-width: 800px;">
+            <h1>Discover Your Next Adventure</h1>
+            <p>Experience the world with our premium travel packages. Flights, Hotels, and Cars at your fingertips.</p>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <input type="text" placeholder="Where do you want to go?" style="width: 300px;">
+                <button class="btn-primary">Explore Now</button>
+            </div>
+        </div>
+    </header>
+
+    <div style="text-align: center; margin: 3rem 0;">
+        <h2>Featured Destinations</h2>
+        <div class="card-grid" id="featured-listings" style="padding: 2rem 5%;">
+            <!-- Listings will be injected here -->
+            <div class="listing-card">
+                <div class="listing-image" style="background-image: url('https://source.unsplash.com/random/400x300/?beach')"></div>
+                <div class="listing-content">
+                    <h3>Maldives Paradise</h3>
+                    <p>Luxury Hotel & Spa</p>
+                    <div class="listing-price">$450 / night</div>
+                </div>
+            </div>
+             <div class="listing-card">
+                <div class="listing-image" style="background-image: url('https://source.unsplash.com/random/400x300/?paris')"></div>
+                <div class="listing-content">
+                    <h3>Paris Getaway</h3>
+                    <p>Direct Flight + 5 Star Hotel</p>
+                    <div class="listing-price">$1,200</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', renderNav);
+    </script>
+</body>
+</html>

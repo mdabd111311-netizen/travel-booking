@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - WanderLust</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <nav>
+        <a href="/" class="logo">WanderLust Admin</a>
+        <div class="nav-links">
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar glass-panel" style="padding: 1rem;">
+            <ul style="list-style: none;">
+                <li style="margin-bottom: 1rem;"><a href="#" onclick="showSection('users')"
+                        style="color: white; text-decoration: none;">User Management</a></li>
+                <li style="margin-bottom: 1rem;"><a href="#" onclick="showSection('approvals')"
+                        style="color: white; text-decoration: none;">Listing Approvals</a></li>
+                <li style="margin-bottom: 1rem;"><a href="#" onclick="showSection('settings')"
+                        style="color: white; text-decoration: none;">System Settings</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content glass-panel" style="padding: 2rem;">
+            <div id="users-section">
+                <h2>User Management</h2>
+                <table style="width: 100%; margin-top: 1rem; border-collapse: collapse; color: white;">
+                    <thead>
+                        <tr style="background: rgba(255,255,255,0.1); text-align: left;">
+                            <th style="padding: 1rem;">ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                        </tr>
+                    </thead>
+                    <tbody id="user-table-body">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div id="approvals-section" style="display: none;">
+                <h2>Pending Approvals</h2>
+                <div class="card-grid" id="approval-grid">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <div id="settings-section" style="display: none;">
+                <h2>System Settings</h2>
+                <p>Global configurations would go here.</p>
+                <div style="margin-top: 1rem;">
+                    <label>Site Name</label>
+                    <input type="text" value="WanderLust" disabled>
+                    <label>Maintenance Mode</label>
+                    <input type="checkbox">
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        checkAuth();
+
+        async function loadUsers() {
+            const users = await fetchData('/users');
+            if (users) {
+                const tbody = document.getElementById('user-table-body');
+                tbody.innerHTML = users.map(u => `
+                    <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                        <td style="padding: 1rem;">${u.id}</td>
+                        <td>${u.name}</td>
+                        <td>${u.email}</td>
+                        <td><span style="background: var(--secondary-color); padding: 2px 8px; border-radius: 4px;">${u.role}</span></td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        async function loadApprovals() {
+            // In a real app we'd have a specific endpoint for unapproved listings
+            // For now, let's fetch all and filter client side or assume /listings returns all
+            const listings = await fetchData('/listings');
+            if (listings) {
+                const pending = listings.filter(l => !l.approved);
+                const grid = document.getElementById('approval-grid');
+                if (pending.length === 0) {
+                    grid.innerHTML = '<p>No pending approvals.</p>';
+                    return;
+                }
+                grid.innerHTML = pending.map(l => `
+                    <div class="listing-card">
+                        <div class="listing-content">
+                            <h3>${l.title} (${l.id})</h3>
+                            <p>${l.description}</p>
+                            <p>Price: $${l.price}</p>
+                            <button onclick="approveListing(${l.id})" class="btn-primary" style="margin-top: 1rem; width: 100%;">Approve</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function approveListing(id) {
+            try {
+                const response = await fetch(`${API_BASE}/listings/${id}/approve`, { method: 'PUT' });
+                if (response.ok) {
+                    alert('Listing Approved');
+                    loadApprovals();
+                } else alert('Failed to approve');
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function showSection(id) {
+            document.getElementById('users-section').style.display = 'none';
+            document.getElementById('approvals-section').style.display = 'none';
+            document.getElementById('settings-section').style.display = 'none';
+
+            document.getElementById(id + '-section').style.display = 'block';
+
+            if (id === 'users') loadUsers();
+            if (id === 'approvals') loadApprovals();
+        }
+
+        // Initial load
+        loadUsers();
+    </script>
+</body>
+
+</html>

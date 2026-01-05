@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - WanderLust</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <nav>
+        <a href="/" class="logo">WanderLust</a>
+    </nav>
+
+    <div class="hero" style="min-height: 100vh; height: auto; padding-top: 5rem;">
+        <div class="glass-panel auth-container">
+            <h2>Join Us</h2>
+            <p>Start your adventure today</p>
+            <form id="registerForm">
+                <label for="name">Full Name</label>
+                <input type="text" id="name" required placeholder="John Doe">
+
+                <label for="email">Email</label>
+                <input type="email" id="email" required placeholder="john@example.com">
+
+                <label for="password">Password</label>
+                <input type="password" id="password" required placeholder="********">
+
+                <label for="role">I am a...</label>
+                <select id="role">
+                    <option value="TRAVELER">Traveler</option>
+                    <option value="AGENT">Travel Agent</option>
+                    <option value="ADMIN">Administrator</option>
+                </select>
+
+                <div style="margin-top: 2rem;">
+                    <button type="submit" class="btn-primary" style="width: 100%;">Sign Up</button>
+                </div>
+            </form>
+            <p style="margin-top: 1rem;">Already have an account? <a href="/login.html"
+                    style="color: var(--accent-color);">Login</a></p>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+
+            try {
+                const response = await fetch('/api/users/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, role })
+                });
+
+                if (response.ok) {
+                    alert('Registration successful! Please login.');
+                    window.location.href = '/login.html';
+                } else {
+                    alert('Registration failed. Email might be taken.');
+                }
+            } catch (err) {
+                console.error(err);
+                alert('An error occurred');
+            }
+        });
+    </script>
+</body>
+
+</html>

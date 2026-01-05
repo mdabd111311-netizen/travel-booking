@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Traveler Dashboard - WanderLust</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <nav>
+        <a href="/" class="logo">WanderLust</a>
+        <div class="nav-links">
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <aside class="sidebar glass-panel" style="padding: 1rem;">
+            <ul style="list-style: none;">
+                <li style="margin-bottom: 1rem;"><a href="#" onclick="showSection('browse')"
+                        style="color: white; text-decoration: none;">Browse Listings</a></li>
+                <li style="margin-bottom: 1rem;"><a href="#" onclick="showSection('bookings')"
+                        style="color: white; text-decoration: none;">My Bookings</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content glass-panel" style="padding: 2rem;">
+
+            <div id="browse-section">
+                <h2>Explore & Book</h2>
+                <div class="card-grid" id="all-listings">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <div id="bookings-section" style="display: none;">
+                <h2>My Bookings</h2>
+                <div class="card-grid" id="my-bookings">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        const user = checkAuth();
+
+        async function loadListings() {
+            const listings = await fetchData('/listings/approved');
+            console.log(listings);
+            if (listings) {
+                document.getElementById('all-listings').innerHTML = listings.map(l => `
+                    <div class="listing-card">
+                        <div class="listing-image" style="background-image: url('${l.imageUrl || 'https://via.placeholder.com/300'}');"></div>
+                        <div class="listing-content">
+                            <h3>${l.title}</h3>
+                            <p>${l.description}</p>
+                            <div class="listing-price">$${l.price}</div>
+                            <button onclick="bookListing(${l.id})" class="btn-primary" style="margin-top: 1rem; width: 100%;">Book Now</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function loadBookings() {
+            const bookings = await fetchData(`/bookings/user/${user.id}`);
+            if (bookings) {
+                document.getElementById('my-bookings').innerHTML = bookings.map(b => `
+                    <div class="listing-card">
+                         <div class="listing-content">
+                            <h3>Booking #${b.id}</h3>
+                            <p>${b.listing ? b.listing.title : 'Details Unavailable'}</p>
+                            <p>Status: ${b.status}</p>
+                            <p>Date: ${new Date(b.bookingDate).toLocaleDateString()}</p>
+                         </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function bookListing(listingId) {
+            if (!confirm('Confirm booking?')) return;
+            try {
+                const res = await fetch('/api/bookings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        user: { id: user.id },
+                        listing: { id: listingId },
+                        bookingDate: new Date().toISOString(),
+                        status: 'CONFIRMED'
+                    })
+                });
+                if (res.ok) {
+                    alert('Booked successfully!');
+                    loadBookings();
+                    showSection('bookings');
+                } else alert('Booking failed');
+            } catch (e) { console.error(e); }
+        }
+
+        function showSection(id) {
+            document.getElementById('browse-section').style.display = 'none';
+            document.getElementById('bookings-section').style.display = 'none';
+            document.getElementById(id + '-section').style.display = 'block';
+
+            if (id === 'bookings') loadBookings();
+            if (id === 'browse') loadListings();
+        }
+
+        loadListings();
+    </script>
+</body>
+
+</html>
